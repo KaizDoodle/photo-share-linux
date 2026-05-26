@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up — media-dump</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-page">
+    <a href="/" class="auth-logo">media-dump</a>
+    <section class="card auth-card">
+      <h2>Create your account</h2>
+      <form id="signup-form">
+        <input id="email" type="email" placeholder="email" autocomplete="email" required>
+        <input id="password" type="password" placeholder="password (8+ characters)" autocomplete="new-password" required minlength="8">
+        <button type="submit">Sign up</button>
+      </form>
+      <p id="msg" class="auth-msg"></p>
+      <p class="auth-alt">Already have an account? <a href="/login.html">Log in</a></p>
+    </section>
+  </main>
+  <script src="/auth-client.js"></script>
+  <script>
+    const form = document.getElementById('signup-form');
+    const msg = document.getElementById('msg');
+    const plan = new URLSearchParams(location.search).get('plan');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const res = await Auth.signup(email, password);
+      if (res.ok) {
+        // if they came from "Go Pro", send them to upgrade; else to the app
+        location.href = plan === 'pro' ? '/account.html?upgrade=1' : '/';
+      } else {
+        msg.textContent = res.error || 'could not sign up';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>media-dump — share original-quality photos &amp; videos</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="lp-nav">
+    <span class="lp-logo">media-dump</span>
+    <nav class="lp-nav-links">
+      <a href="#pricing">pricing</a>
+      <a href="/login.html" class="lp-link">log in</a>
+      <a href="/signup.html" class="btn lp-nav-cta">sign up</a>
+    </nav>
+  </header>
+
+  <main class="lp">
+    <section class="lp-hero">
+      <h1>Share photos &amp; videos<br>without the compression.</h1>
+      <p class="lp-sub">
+        Snap, Insta and texts wreck your trip photos. media-dump sends the
+        <strong>original files</strong> — full quality, every pixel — straight to your friends.
+      </p>
+      <a href="https://share.media-dump.com" class="btn lp-cta">Transfer files →</a>
+      <p class="lp-cta-note">No account needed. Make a room, share the link, done.</p>
+    </section>
+
+    <section class="lp-how">
+      <div class="lp-step"><span>1</span>Create a room &amp; get a short link</div>
+      <div class="lp-step"><span>2</span>Everyone drops in their photos &amp; videos</div>
+      <div class="lp-step"><span>3</span>Download the originals — zip the whole lot</div>
+    </section>
+
+    <section class="lp-pricing" id="pricing">
+      <h2>Pricing</h2>
+      <div class="lp-tiers">
+        <div class="lp-tier">
+          <h3>Quick share</h3>
+          <div class="lp-price">free</div>
+          <ul>
+            <li>No account</li>
+            <li><strong>500 MB</strong> per room</li>
+            <li>Rooms expire in 30 days</li>
+            <li>Original-quality transfers</li>
+          </ul>
+          <a href="https://share.media-dump.com" class="btn secondary">Start sharing</a>
+        </div>
+        <div class="lp-tier">
+          <h3>Free account</h3>
+          <div class="lp-price">free</div>
+          <ul>
+            <li>Save &amp; name your rooms</li>
+            <li><strong>5 GB</strong> total · 1 GB per room</li>
+            <li>Unlimited rooms</li>
+            <li>Everything in Quick share</li>
+          </ul>
+          <a href="/signup.html" class="btn secondary">Create account</a>
+        </div>
+        <div class="lp-tier featured">
+          <div class="lp-badge">best value</div>
+          <h3>Pro</h3>
+          <div class="lp-price">$5<span>/mo</span></div>
+          <ul>
+            <li><strong>100 GB</strong> total · 50 GB per room</li>
+            <li>Unlimited rooms</li>
+            <li>Use it as shareable cloud storage</li>
+            <li>Everything in Free account</li>
+          </ul>
+          <a href="/signup.html?plan=pro" class="btn">Go Pro</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <span>media-dump</span> · original-quality file sharing
+    </footer>
+  </main>
+  <script>
+    // Accounts live on the app subdomain (share.*) so the session cookie has one home.
+    // On the marketing domain, rewrite auth links to point there.
+    (function () {
+      const host = location.hostname.toLowerCase();
+      if (host === 'media-dump.com' || host === 'www.media-dump.com') {
+        const APP = 'https://share.media-dump.com';
+        document.querySelectorAll('a[href^="/login.html"], a[href^="/signup.html"]').forEach((a) => {
+          a.href = APP + a.getAttribute('href');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

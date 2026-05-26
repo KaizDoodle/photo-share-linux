@@ -1,0 +1,18 @@
+[Unit]
+Description=media-dump web app (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+# EDIT these two paths for your machine:
+WorkingDirectory=/home/YOURUSER/media-dump
+ExecStart=/usr/bin/node server.js
+# If you installed Node with nvm, use the full path, e.g.:
+#   ExecStart=/home/YOURUSER/.nvm/versions/node/v22.17.1/bin/node server.js
+Restart=on-failure
+RestartSec=3
+User=YOURUSER
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

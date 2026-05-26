@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>media-dump</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <a href="https://media-dump.com" class="app-brand" title="back to home">media-dump</a>
+    <div class="account-bar" id="account-bar"></div>
+  </header>
+  <main class="landing">
+    <h1 class="hero-tagline">Share <strong>original-quality</strong> media with friends.</h1>
+
+    <section class="card">
+      <h2>start a new room</h2>
+      <input id="new-label" type="text" placeholder="trip name (optional)" maxlength="60">
+      <button id="create-btn">create room</button>
+    </section>
+
+    <section class="card">
+      <h2>join a room</h2>
+      <input id="join-code" type="text" placeholder="room code" maxlength="6" autocapitalize="characters">
+      <button id="join-btn">join</button>
+    </section>
+
+    <section class="card recent-section" id="recent-card" hidden>
+      <div class="card-head">
+        <h2>recent rooms</h2>
+        <span class="card-sub">on this device</span>
+      </div>
+      <ul id="recent-list" class="recent-list"></ul>
+    </section>
+  </main>
+  <script src="/my-rooms.js"></script>
+  <script src="/auth-client.js"></script>
+  <script src="/index.js"></script>
+</body>
+</html>

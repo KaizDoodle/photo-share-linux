@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# secrets — NEVER commit these
+.env
+.session-secret
+*.pem
+.cloudflared/
+[0-9a-f]*-*.json
+
+# data + generated files
+photo-share.db
+photo-share.db-*
+uploads/
+cache/
+
+# the cloudflared binary (large; download separately)
+cloudflared.exe
+
+# OS junk
+Thumbs.db
+.DS_Store

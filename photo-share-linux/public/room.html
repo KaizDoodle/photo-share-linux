@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>media-dump</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="room-header">
+    <div class="room-header-top">
+      <a href="/" class="back" title="home">&larr;</a>
+      <h1 id="room-label" contenteditable="true" spellcheck="false" title="click to rename">room</h1>
+      <div class="usage" id="usage">
+        <div class="usage-bar"><div id="usage-fill" class="usage-fill"></div></div>
+        <div class="usage-text" id="usage-text">— / —</div>
+      </div>
+    </div>
+    <div class="room-toolbar">
+      <span id="room-code" class="code-chip"></span>
+      <button id="copy-link" type="button">copy link</button>
+      <button id="pin-toggle" type="button" title="pinned rooms never expire">📌 pin</button>
+      <span id="expiry-info" class="expiry"></span>
+    </div>
+  </header>
+
+  <main class="room">
+    <div id="drop-zone" class="drop-zone">
+      <input id="file-input" type="file" multiple
+             accept="image/*,video/*,.heic,.heif,.dng,.cr2,.nef,.arw" hidden>
+      <p>drag media here, or <button id="pick-files" type="button">choose files</button></p>
+      <div id="upload-target-row" class="upload-target-row" hidden>
+        new uploads go to <select id="upload-target" class="app-select"></select>
+      </div>
+    </div>
+
+    <div id="upload-status" class="upload-status"></div>
+
+    <div id="album-bar" class="album-bar" hidden>
+      <div class="album-bar-inner">
+        <label class="album-filter-label">Album selector
+          <select id="album-filter"></select>
+        </label>
+        <button id="new-album" type="button" class="btn secondary">+ new album</button>
+      </div>
+      <!-- static fallback (always clickable); renderAlbumLock() personalises it -->
+      <div id="album-lock" class="album-lock" hidden>
+        <span class="album-lock-msg">🔒 Albums are an account feature</span>
+        <a href="/login.html" class="btn secondary">log in</a>
+        <a href="/signup.html" class="btn">create account</a>
+      </div>
+    </div>
+
+    <div class="gallery-bar">
+      <a id="download-all" class="btn secondary" href="" download>download all (zip)</a>
+    </div>
+
+    <div id="gallery" class="gallery"></div>
+  </main>
+
+  <script src="/my-rooms.js"></script>
+  <script src="/room.js"></script>
+</body>
+</html>

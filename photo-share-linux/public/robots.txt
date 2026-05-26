@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /$
+Allow: /index.html
+Allow: /landing.html
+Allow: /signup.html
+Allow: /login.html
+Allow: /styles.css
+
+# Private / non-public areas — keep search engines out
+Disallow: /room.html
+Disallow: /account.html
+Disallow: /rooms/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /billing/
+
+Sitemap: https://media-dump.com/sitemap.xml

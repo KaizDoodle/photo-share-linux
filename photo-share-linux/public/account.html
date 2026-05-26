@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account — media-dump</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="page-narrow">
+    <header class="page-head">
+      <a href="/" class="page-logo">media-dump</a>
+      <a href="/" class="link-muted">← back to app</a>
+    </header>
+
+    <section class="card" id="account-card">
+      <p class="auth-msg" id="msg">loading…</p>
+    </section>
+
+    <section class="card" id="rooms-card" hidden>
+      <div class="card-head">
+        <h2>Your rooms</h2>
+        <span class="card-sub" id="rooms-count"></span>
+      </div>
+      <ul class="room-list" id="rooms-list"></ul>
+      <p class="empty-inline" id="rooms-empty" hidden>
+        No saved rooms yet. <a href="/">Create one →</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="/auth-client.js"></script>
+  <script>
+    const accountCard = document.getElementById('account-card');
+    const roomsCard = document.getElementById('rooms-card');
+    const roomsList = document.getElementById('rooms-list');
+    const roomsCount = document.getElementById('rooms-count');
+    const roomsEmpty = document.getElementById('rooms-empty');
+
+    function fmtBytes(b) {
+      if (b < 1024) return `${b} B`;
+      if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+      if (b < 1073741824) return `${(b / 1048576).toFixed(1)} MB`;
+      return `${(b / 1073741824).toFixed(2)} GB`;
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function expiryText(r) {
+      if (r.pinned) return 'pinned';
+      if (!r.expires_at) return '';
+      const d = Math.max(0, Math.ceil((r.expires_at - Date.now()) / 86400000));
+      return d === 0 ? 'expires today' : `expires in ${d}d`;
+    }
+
+    async function renderAccount() {
+      const me = await Auth.me();
+      if (!me) { location.href = '/login.html'; return; }
+      const isPro = me.plan === 'pro';
+
+      // total-usage ticker
+      let usage = { used_bytes: 0, limit_bytes: 0, per_room_bytes: 0 };
+      try { usage = await (await fetch('/account/usage')).json(); } catch {}
+      const pct = usage.limit_bytes ? Math.min(100, (usage.used_bytes / usage.limit_bytes) * 100) : 0;
+      const perRoomGb = Math.round(usage.per_room_bytes / 1073741824);
+      const warnClass = pct >= 100 ? 'full' : (pct >= 80 ? 'warn' : '');
+
+      accountCard.innerHTML = `
+        <div class="card-head">
+          <h2>Account</h2>
+          <span class="plan-chip ${isPro ? 'pro' : ''}">${me.plan}</span>
+        </div>
+        <p class="account-email">${esc(me.email)}</p>
+        <div class="usage-bar" style="margin:14px 0 6px;">
+          <div class="usage-fill ${warnClass}" style="width:${pct}%;"></div>
+        </div>
+        <p class="card-sub">
+          <strong>${fmtBytes(usage.used_bytes)}</strong> of ${fmtBytes(usage.limit_bytes)} used
+          (${Math.round(pct)}%) · ${perRoomGb} GB max per room
+        </p>
+        <div class="btn-row">
+          ${isPro ? '' : '<button id="upgrade">Upgrade to Pro — $5/mo</button>'}
+          <button id="logout" class="btn secondary">Log out</button>
+        </div>
+      `;
+      document.getElementById('logout').addEventListener('click', async () => {
+        await Auth.logout();
+        location.href = '/';
+      });
+      const up = document.getElementById('upgrade');
+      if (up) up.addEventListener('click', async () => {
+        up.disabled = true; up.textContent = 'redirecting…';
+        try {
+          const r = await fetch('/billing/checkout', { method: 'POST' });
+          const body = await r.json().catch(() => ({}));
+          if (r.ok && body.url) location.href = body.url;
+          else {
+            alert(body.code === 'BILLING_OFF' ? 'Payments aren’t switched on yet.' : (body.error || 'could not start checkout'));
+            up.disabled = false; up.textContent = 'Upgrade to Pro — $5/mo';
+          }
+        } catch {
+          alert('network error'); up.disabled = false; up.textContent = 'Upgrade to Pro — $5/mo';
+        }
+      });
+      if (new URLSearchParams(location.search).get('upgraded') === '1') {
+        document.getElementById('msg')?.remove();
+      }
+    }
+
+    async function renderRooms() {
+      const r = await fetch('/account/rooms');
+      if (!r.ok) return;
+      const rooms = await r.json();
+      roomsCard.hidden = false;
+      roomsCount.textContent = `${rooms.length} room${rooms.length === 1 ? '' : 's'}`;
+      roomsList.innerHTML = '';
+      roomsEmpty.hidden = rooms.length > 0;
+      for (const room of rooms) {
+        const li = document.createElement('li');
+        li.className = 'room-row';
+        li.innerHTML = `
+          <a class="room-row-main" href="/room.html?code=${room.code}">
+            <span class="room-row-label">${room.label ? esc(room.label) : '<em>untitled room</em>'}</span>
+            <span class="room-row-meta">
+              <code>${room.code}</code>
+              ${fmtBytes(room.usage.bytes)} · ${room.usage.files} file${room.usage.files === 1 ? '' : 's'}
+              ${expiryText(room) ? '· ' + expiryText(room) : ''}
+            </span>
+          </a>
+          <button class="row-delete" title="delete room" aria-label="delete room">&times;</button>
+        `;
+        li.querySelector('.row-delete').addEventListener('click', async () => {
+          if (!confirm(`Delete room "${room.label || room.code}" and all its media? This can't be undone.`)) return;
+          const res = await fetch(`/rooms/${room.code}`, { method: 'DELETE' });
+          if (res.status === 204) renderRooms();
+          else alert('could not delete room');
+        });
+        roomsList.appendChild(li);
+      }
+    }
+
+    (async () => { await renderAccount(); await renderRooms(); })();
+  </script>
+</body>
+</html>

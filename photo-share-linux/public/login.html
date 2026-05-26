@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — media-dump</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-page">
+    <a href="/" class="auth-logo">media-dump</a>
+    <section class="card auth-card">
+      <h2>Log in</h2>
+      <form id="login-form">
+        <input id="email" type="email" placeholder="email" autocomplete="email" required>
+        <input id="password" type="password" placeholder="password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+      </form>
+      <p id="msg" class="auth-msg"></p>
+      <p class="auth-alt">No account? <a href="/signup.html">Sign up</a></p>
+    </section>
+  </main>
+  <script src="/auth-client.js"></script>
+  <script>
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('msg');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const res = await Auth.login(email, password);
+      if (res.ok) location.href = '/';
+      else msg.textContent = res.error || 'could not log in';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[Unit]
+Description=media-dump Cloudflare tunnel
+After=network.target media-dump.service
+
+[Service]
+Type=simple
+# EDIT the user; cloudflared is usually at /usr/local/bin or /usr/bin
+ExecStart=/usr/local/bin/cloudflared tunnel run photoshare
+Restart=on-failure
+RestartSec=5
+User=YOURUSER
+
+[Install]
+WantedBy=multi-user.target
